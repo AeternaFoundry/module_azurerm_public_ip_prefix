@@ -62,10 +62,42 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.public_ip_prefixes : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
+        v.sku == null || (contains(["Standard", "StandardV2"], v.sku))
+      )
+    ])
+    error_message = "must be one of: Standard, StandardV2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
+        v.sku_tier == null || (contains(["Global", "Regional"], v.sku_tier))
+      )
+    ])
+    error_message = "must be one of: Global, Regional"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
         v.prefix_length == null || (v.prefix_length >= 0 && v.prefix_length <= 127)
       )
     ])
     error_message = "must be between 0 and 127"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
+        v.ip_version == null || (contains(["IPv4", "IPv6"], v.ip_version))
+      )
+    ])
+    error_message = "must be one of: IPv4, IPv6"
   }
   validation {
     condition = alltrue([
@@ -83,6 +115,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
