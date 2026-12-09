@@ -13,6 +13,11 @@ Optional:
     - sku_tier
     - tags
     - zones
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -26,6 +31,12 @@ EOT
     sku_tier            = optional(string)
     tags                = optional(map(string))
     zones               = optional(set(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
