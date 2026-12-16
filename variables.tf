@@ -49,6 +49,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.public_ip_prefixes : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -81,10 +89,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.public_ip_prefixes : (
+        v.custom_ip_prefix_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.custom_ip_prefix_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.public_ip_prefixes : (
         v.sku == null || (contains(["Standard", "StandardV2"], v.sku))
       )
     ])
-    error_message = "must be one of: Standard, StandardV2"
+    error_message = "must be one of: \"Standard\", \"StandardV2\""
   }
   validation {
     condition = alltrue([
@@ -92,7 +108,7 @@ EOT
         v.sku_tier == null || (contains(["Global", "Regional"], v.sku_tier))
       )
     ])
-    error_message = "must be one of: Global, Regional"
+    error_message = "must be one of: \"Global\", \"Regional\""
   }
   validation {
     condition = alltrue([
@@ -108,7 +124,7 @@ EOT
         v.ip_version == null || (contains(["IPv4", "IPv6"], v.ip_version))
       )
     ])
-    error_message = "must be one of: IPv4, IPv6"
+    error_message = "must be one of: \"IPv4\", \"IPv6\""
   }
   validation {
     condition = alltrue([
@@ -126,6 +142,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
